@@ -1,0 +1,313 @@
+{
+	"info": {
+		"_postman_id": "c1f7b8e9-d41a-4d33-b248-e2bfa4911d33",
+		"name": "FlipPlay REST API - Modul 4 Demo",
+		"description": "Postman Collection for FlipPlay Laravel REST API (Modul 4 Pemrograman Web - UMM). Tests all CRUD operations on Media, query filtering, relationship eager loading, user collections, custom actions, and error status codes (404, 409, 422).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Media (CRUD & Filters)",
+			"item": [
+				{
+					"name": "1. Get All Media",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/media",
+							"host": ["{{base_url}}"],
+							"path": ["api", "media"]
+						},
+						"description": "Menampilkan seluruh media yang tersimpan di database."
+					}
+				},
+				{
+					"name": "2. Search Media by Title / Genre",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/media?search=Frieren",
+							"host": ["{{base_url}}"],
+							"path": ["api", "media"],
+							"query": [
+								{
+									"key": "search",
+									"value": "Frieren"
+								}
+							]
+						},
+						"description": "Filter pencarian media berdasarkan kata kunci judul atau genre."
+					}
+				},
+				{
+					"name": "3. Filter Media by Type (Anime)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/media?type=Anime",
+							"host": ["{{base_url}}"],
+							"path": ["api", "media"],
+							"query": [
+								{
+									"key": "type",
+									"value": "Anime"
+								}
+							]
+						},
+						"description": "Filter media berdasarkan tipe (Anime / Manga)."
+					}
+				},
+				{
+					"name": "4. Get Media Detail (with Users/Collection)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/media/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "media", "1"]
+						},
+						"description": "Menampilkan detail satu media beserta relasi pengguna yang menambahkannya ke koleksi."
+					}
+				},
+				{
+					"name": "5. Create New Media (Success 201)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Attack on Titan\",\n    \"type\": \"Anime\",\n    \"genre\": \"Action/Dark Fantasy\",\n    \"rating\": 9.1,\n    \"status\": \"Completed\",\n    \"episodes_or_chapters\": 89\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/media",
+							"host": ["{{base_url}}"],
+							"path": ["api", "media"]
+						},
+						"description": "Menambahkan media baru ke database (status 201 Created)."
+					}
+				},
+				{
+					"name": "6. Create New Media (Validation Error 422)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"\",\n    \"type\": \"InvalidType\",\n    \"rating\": 15\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/media",
+							"host": ["{{base_url}}"],
+							"path": ["api", "media"]
+						},
+						"description": "Uji validasi Form Request: field kosong / type invalid / rating di luar batas 0-10 (status 422 Unprocessable Content)."
+					}
+				},
+				{
+					"name": "7. Update Media (Success 200)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"rating\": 9.5,\n    \"status\": \"Ongoing\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/media/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "media", "1"]
+						},
+						"description": "Memperbarui data media (status 200 OK)."
+					}
+				},
+				{
+					"name": "8. Delete Media (Success 200)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/media/5",
+							"host": ["{{base_url}}"],
+							"path": ["api", "media", "5"]
+						},
+						"description": "Menghapus media dari database (status 200 OK)."
+					}
+				}
+			]
+		},
+		{
+			"name": "Users & Watchlist (Relationships)",
+			"item": [
+				{
+					"name": "1. Get All Users (with Watchlists)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/users",
+							"host": ["{{base_url}}"],
+							"path": ["api", "users"]
+						},
+						"description": "Menampilkan daftar seluruh user beserta koleksi media milik masing-masing."
+					}
+				},
+				{
+					"name": "2. Get User Detail (Wisnu)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/users/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "users", "1"]
+						},
+						"description": "Menampilkan detail user Wisnu beserta daftar watchlist/koleksinya."
+					}
+				},
+				{
+					"name": "3. Add Media to Watchlist (Success 201)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"media_id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users/1/collection",
+							"host": ["{{base_url}}"],
+							"path": ["api", "users", "1", "collection"]
+						},
+						"description": "Custom Action: Menambahkan media (ID 2 - Frieren) ke watchlist user Wisnu (status 201 Created)."
+					}
+				},
+				{
+					"name": "4. Add Media Duplicate Check (Error 409 Conflict)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"media_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users/1/collection",
+							"host": ["{{base_url}}"],
+							"path": ["api", "users", "1", "collection"]
+						},
+						"description": "Uji Duplikat Relasi: ID 1 sudah ada di watchlist user, mengembalikan status 409 Conflict sesuai ketentuan modul."
+					}
+				},
+				{
+					"name": "5. Remove Media from Watchlist (Success 200)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/users/1/collection/2",
+							"host": ["{{base_url}}"],
+							"path": ["api", "users", "1", "collection", "2"]
+						},
+						"description": "Custom Action: Menghapus media dari watchlist user (status 200 OK)."
+					}
+				}
+			]
+		}
+	]
+}
